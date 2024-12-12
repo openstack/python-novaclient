@@ -179,3 +179,14 @@ class VolumesV285Test(VolumesV279Test):
             TypeError, self.cs.volumes.update_server_volume, "1234",
             'Work', 'Work', delete_on_termination=True)
         self.assertIn('delete_on_termination', str(ex))
+
+
+class VolumesV289Test(VolumesV285Test):
+    api_version = "2.89"
+
+    def test_id_set_from_volume_id(self):
+        v = self.cs.volumes.get_server_volume(1234, 'Work')
+        self.assertEqual(v.volumeId, v.id)
+        self.assertEqual('<Volume: %s>' % v.volumeId, repr(v))
+        for v in self.cs.volumes.get_server_volumes(1234):
+            self.assertEqual(v.volumeId, v.id)

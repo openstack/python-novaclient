@@ -1,0 +1,9 @@
+---
+fixes:
+  - |
+    Volume attachments returned by compute API microversion 2.89 or later have
+    an ``id`` attribute again, set from ``volumeId``. Nova stopped returning
+    ``id`` in 2.89, so reading it or printing the attachment raised
+    ``AttributeError``. See `bug 2091658`_ for details.
+
+    .. _bug 2091658: https://bugs.launchpad.net/python-novaclient/+bug/2091658

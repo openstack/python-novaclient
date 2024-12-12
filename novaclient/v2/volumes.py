@@ -32,6 +32,13 @@ class Volume(base.Resource):
     def __repr__(self):
         return "<Volume: %s>" % self.id
 
+    def _add_details(self, info):
+        super()._add_details(info)
+        # nova api 2.89 stopped returning 'id' in the response
+        if "id" not in info and "volumeId" in info:
+            self.id = info["volumeId"]
+            self._info["id"] = info["volumeId"]
+
 
 class VolumeManager(base.Manager):
     """
