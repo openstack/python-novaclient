@@ -2061,43 +2061,53 @@ class FakeSessionClient(base_client.SessionClient):
                 {"volumeAttachment": {"volumeId": 2}})
 
     def get_servers_1234_os_volume_attachments(self, **kw):
-        attachments = {
-            "volumeAttachments": [
-                {"display_name": "Work",
-                 "display_description": "volume for work",
-                 "status": "ATTACHED",
-                 "id": "15e59938-07d5-11e1-90e3-e3dffe0c5983",
-                 "created_at": "2011-09-09T00:00:00Z",
-                 "attached": "2011-11-11T00:00:00Z",
-                 "size": 1024,
-                 "attachments": [{"id": "3333", "links": ''}],
-                 "metadata": {}}
-            ]
+        attachment = {
+            "display_name": "Work",
+            "display_description": "volume for work",
+            "status": "ATTACHED",
+            "volumeId": "15e59938-07d5-11e1-90e3-e3dffe0c5983",
+            "id": "15e59938-07d5-11e1-90e3-e3dffe0c5983",
+            "created_at": "2011-09-09T00:00:00Z",
+            "attached": "2011-11-11T00:00:00Z",
+            "size": 1024,
+            "attachments": [{"id": "3333", "links": ''}],
+            "metadata": {},
         }
         if self.api_version >= api_versions.APIVersion('2.70'):
             # Include the "tag" field in each attachment.
-            for attachment in attachments['volumeAttachments']:
-                attachment['tag'] = 'test-tag'
+            attachment['tag'] = 'test-tag'
 
         if self.api_version >= api_versions.APIVersion('2.79'):
             # Include the "delete_on_termination" field in each
             # attachment.
-            for attachment in attachments['volumeAttachments']:
-                attachment['delete_on_termination'] = True
+            attachment['delete_on_termination'] = True
+
+        if self.api_version >= api_versions.APIVersion("2.89"):
+            attachment.pop("id")
+            attachment["attachment_id"] = "3333"
+            attachment["bdm_uuid"] = "spam"
+        attachments = {"volumeAttachments": [attachment]}
         return (200, FAKE_RESPONSE_HEADERS, attachments)
 
     def get_servers_1234_os_volume_attachments_Work(self, **kw):
+        attachment = {
+            "display_name": "Work",
+            "display_description": "volume for work",
+            "status": "ATTACHED",
+            "id": "15e59938-07d5-11e1-90e3-e3dffe0c5983",
+            "volumeId": "15e59938-07d5-11e1-90e3-e3dffe0c5983",
+            "created_at": "2011-09-09T00:00:00Z",
+            "attached": "2011-11-11T00:00:00Z",
+            "size": 1024,
+            "attachments": [{"id": "3333", "links": ''}],
+            "metadata": {}
+        }
+        if self.api_version >= api_versions.APIVersion("2.89"):
+            attachment.pop("id")
+            attachment["attachment_id"] = "3333"
+            attachment["bdm_uuid"] = "spam"
         return (200, FAKE_RESPONSE_HEADERS, {
-            "volumeAttachment":
-                {"display_name": "Work",
-                 "display_description": "volume for work",
-                 "status": "ATTACHED",
-                 "id": "15e59938-07d5-11e1-90e3-e3dffe0c5983",
-                 "created_at": "2011-09-09T00:00:00Z",
-                 "attached": "2011-11-11T00:00:00Z",
-                 "size": 1024,
-                 "attachments": [{"id": "3333", "links": ''}],
-                 "metadata": {}}})
+            "volumeAttachment": attachment})
 
     def delete_servers_1234_os_volume_attachments_Work(self, **kw):
         return (200, FAKE_RESPONSE_HEADERS, {})
